@@ -11,7 +11,7 @@ class SessionOrder extends Model
         'billing_session_id',
         'menu_id',
         'qty',
-        'jumlah',
+        'harga_satuan',
         'subtotal',
     ];
 

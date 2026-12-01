@@ -43,7 +43,10 @@
                             <a href="{{ route('menus.edit', $menu) }}" class="text-xs font-medium text-zinc-300 hover:text-white">
                                 Edit
                             </a>
-                            <form action="{{ route('menus.destroy', $menu) }}" method="POST" onsubmit="return confirm('Hapus menu {{ $menu->nama_menu }}?')">
+                            <form action="{{ route('menus.destroy', $menu) }}" method="POST"
+                                data-confirm="Hapus menu {{ $menu->nama_menu }} secara permanen?"
+                                data-confirm-title="Hapus Menu"
+                                data-confirm-button="Hapus">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-xs font-medium text-red-400 hover:text-red-300 cursor-pointer">

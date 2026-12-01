@@ -38,6 +38,8 @@
 
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/70 lg:hidden"></div>
 
+    @include('partials.confirm-modal')
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const sidebar = document.getElementById('sidebar');

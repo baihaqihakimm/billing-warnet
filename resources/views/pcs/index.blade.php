@@ -51,7 +51,10 @@
                                 Edit
                             </a>
                             @if($pc->status !== 'digunakan')
-                            <form action="{{ route('pcs.destroy', $pc) }}" method="POST" onsubmit="return confirm('Hapus unit {{ $pc->kode_pc }}?')">
+                            <form action="{{ route('pcs.destroy', $pc) }}" method="POST"
+                                data-confirm="Hapus unit {{ $pc->kode_pc }} secara permanen?"
+                                data-confirm-title="Hapus Unit PC"
+                                data-confirm-button="Hapus">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-xs font-medium text-red-400 hover:text-red-300 cursor-pointer">

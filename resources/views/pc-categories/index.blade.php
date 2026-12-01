@@ -37,7 +37,10 @@
                             <a href="{{ route('pc-categories.edit', $category) }}" class="text-xs font-medium text-zinc-300 hover:text-white">
                                 Edit
                             </a>
-                            <form action="{{ route('pc-categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Hapus kategori {{ $category->nama_kategori }}?')">
+                            <form action="{{ route('pc-categories.destroy', $category) }}" method="POST"
+                                data-confirm="Hapus kategori {{ $category->nama_kategori }} secara permanen?"
+                                data-confirm-title="Hapus Kategori"
+                                data-confirm-button="Hapus">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-xs font-medium text-red-400 hover:text-red-300 cursor-pointer">
