@@ -7,6 +7,7 @@ use App\Models\Menu;
 use App\Models\Pc;
 use App\Models\SessionOrder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -216,5 +217,34 @@ class BillingSessionController extends Controller
             return redirect()->route('sessions.show', $session)
                 ->with('error', $e->getMessage());
         }
+    }
+
+    public function report(Request $request)
+    {
+        $validated = $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+        ]);
+
+        $startDate = $validated['start_date'] ?? now()->startOfMonth()->toDateString();
+        $endDate = $validated['end_date'] ?? now()->toDateString();
+
+        $sessions = BillingSession::with(['pc.category', 'user'])
+            ->where('status', 'selesai')
+            ->whereBetween('waktu_selesai', [
+                Carbon::parse($startDate)->startOfDay(),
+                Carbon::parse($endDate)->endOfDay(),
+            ])
+            ->orderByDesc('waktu_selesai')
+            ->get();
+
+        $summary = [
+            'total_sesi' => $sessions->count(),
+            'total_pc' => (int) $sessions->sum('biaya_pc'),
+            'total_fnb' => (int) $sessions->sum('biaya_fnb'),
+            'grand_total' => (int) $sessions->sum('total_bayar'),
+        ];
+
+        return view('sessions.report', compact('sessions', 'summary', 'startDate', 'endDate'));
     }
 }

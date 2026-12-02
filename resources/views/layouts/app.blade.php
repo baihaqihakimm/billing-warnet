@@ -29,7 +29,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto print:p-0 print:max-w-none">
                 @include('partials.alerts')
                 @yield('content')
             </main>

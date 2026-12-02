@@ -21,10 +21,15 @@
                 Stop & Check-out
             </button>
         </form>
+    @else
+        <button type="button" onclick="window.print()"
+            class="rounded-md bg-zinc-100 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-white transition cursor-pointer">
+            Cetak Struk
+        </button>
     @endif
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 print:hidden">
     <div class="lg:col-span-2 space-y-6">
         <div class="bg-zinc-900 rounded-lg border border-zinc-800 p-5">
             <div class="flex items-center justify-between gap-4 pb-4 mb-4 border-b border-zinc-800">
@@ -259,6 +264,71 @@
         @endif
     </div>
 </div>
+    @if($session->status === 'selesai')
+    @php
+        $jamCetak = max(1, (int) ceil(($session->durasi_menit ?? 0) / 60));
+    @endphp
+    <div class="hidden print:block max-w-md mx-auto text-black font-mono text-xs leading-relaxed">
+        <div class="text-center border-b border-dashed border-black pb-3 mb-3">
+            <p class="text-base font-bold tracking-wide">BILLING WARNET</p>
+            <p>Struk Transaksi #{{ str_pad($session->id, 5, '0', STR_PAD_LEFT) }}</p>
+        </div>
+
+        <div class="space-y-1 border-b border-dashed border-black pb-3 mb-3">
+            <div class="flex justify-between">
+                <span>Unit PC</span>
+                <span>{{ $session->pc->kode_pc }} ({{ $session->pc->category->nama_kategori }})</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Pelanggan</span>
+                <span>{{ $session->nama_pelanggan }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Operator</span>
+                <span>{{ $session->user->name }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Mulai</span>
+                <span>{{ $session->waktu_mulai->format('d/m/Y H:i') }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Selesai</span>
+                <span>{{ $session->waktu_selesai->format('d/m/Y H:i') }}</span>
+            </div>
+        </div>
+
+        <div class="space-y-1.5 border-b border-dashed border-black pb-3 mb-3">
+            <div class="flex justify-between">
+                <span>Sewa PC ({{ $jamCetak }} jam × Rp {{ number_format($session->tarif_per_jam, 0, ',', '.') }})</span>
+                <span>Rp {{ number_format($session->biaya_pc, 0, ',', '.') }}</span>
+            </div>
+
+            @foreach($session->orders as $order)
+            <div class="flex justify-between">
+                <span>{{ $order->menu->nama_menu }} ({{ $order->qty }}×)</span>
+                <span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span>
+            </div>
+            @endforeach
+        </div>
+
+        <div class="space-y-1">
+            <div class="flex justify-between">
+                <span>Subtotal PC</span>
+                <span>Rp {{ number_format($session->biaya_pc, 0, ',', '.') }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Subtotal Kantin</span>
+                <span>Rp {{ number_format($session->biaya_fnb, 0, ',', '.') }}</span>
+            </div>
+            <div class="flex justify-between text-sm font-bold pt-2 mt-2 border-t border-black">
+                <span>TOTAL BAYAR</span>
+                <span>Rp {{ number_format($session->total_bayar, 0, ',', '.') }}</span>
+            </div>
+        </div>
+
+        <p class="text-center mt-6">Terima kasih telah berkunjung.</p>
+    </div>
+    @endif
 @endsection
 
 @push('scripts')

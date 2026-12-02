@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/sessions', [BillingSessionController::class, 'index'])->name('sessions.index');
     Route::get('/sessions/create', [BillingSessionController::class, 'create'])->name('sessions.create');
+    Route::get('/sessions/report', [BillingSessionController::class, 'report'])->name('sessions.report');
     Route::post('/sessions', [BillingSessionController::class, 'store'])->name('sessions.store');
     Route::get('/sessions/{session}', [BillingSessionController::class, 'show'])->name('sessions.show');
     Route::post('/sessions/{session}/orders', [BillingSessionController::class, 'storeOrder'])->name('sessions.orders.store');

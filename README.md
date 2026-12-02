@@ -1,66 +1,95 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Billing Warnet & Kantin Terintegrasi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web operasional warnet berbasis **Laravel 12** dan **Tailwind CSS 4** untuk mengelola inventaris unit PC, sesi *open billing* per jam, pesanan kantin (F&B) dengan pemotongan stok, serta laporan pendapatan siap cetak.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+* **Autentikasi & Hak Akses (Role):** Login berbasis session dengan pembagian hak akses `admin` dan `petugas` menggunakan middleware `CheckAdminRole`, dilengkapi halaman profil dan ubah password.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+* **Master Data (Khusus Admin):** Pengelolaan Kategori PC (Reguler, Gaming, VIP), Unit PC beserta status operasional, dan Menu Kantin beserta harga dan stok.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* **Dashboard Monitoring PC:** Kartu status seluruh unit PC (`tersedia`, `digunakan`, `maintenance`) dengan *live duration timer* dan ringkasan pendapatan harian.
 
-## Learning Laravel
+* **Transaksi (`DB::transaction` + `lockForUpdate`):**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+  * **Check-in:** Memvalidasi ketersediaan PC, menyimpan *snapshot* tarif per jam saat sesi dimulai, dan mengubah status PC ke `digunakan`.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+  * **Pesanan Kantin Multi-Item:** Menambahkan beberapa menu sekaligus, memotong stok otomatis, dan melakukan *rollback* penuh jika salah satu item kekurangan stok.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+  * **Pembatalan Item Kantin:** Membatalkan item pesanan pada sesi aktif sekaligus mengembalikan stok menu secara otomatis.
 
-## Laravel Sponsors
+  * **Check-out:** Menghitung durasi penggunaan (pembulatan ke atas per 1 jam, minimal 1 jam), total biaya PC + kantin, dan mengembalikan status PC ke `tersedia`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+* **Laporan & Cetak Struk:** Filter laporan pendapatan berdasarkan rentang tanggal, tampilan cetak laporan A4, serta cetak struk transaksi per sesi.
 
-### Premium Partners
+## Teknologi yang Digunakan
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+* **Backend:** PHP 8.2+, Laravel 12
 
-## Contributing
+* **Database:** SQLite
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+* **Frontend:** Blade Template, Tailwind CSS 4, Vite, Vanilla JavaScript
 
-## Code of Conduct
+## Struktur Basis Data (6 Tabel)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. `users` — Akun `admin` dan `petugas`.
 
-## Security Vulnerabilities
+2. `pc_categories` — Master kelas PC dan `tarif_per_jam`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. `pcs` — Master unit komputer beserta spesifikasi dan status (`tersedia`, `digunakan`, `maintenance`).
 
-## License
+4. `menus` — Master makanan dan minuman kantin beserta harga dan stok.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+5. `billing_sessions` — Header transaksi sesi penggunaan PC.
+
+6. `session_orders` — Detail transaksi pesanan kantin per sesi.
+
+## Instalasi Lokal
+
+1. Clone repository dan masuk ke folder project:
+
+   ```
+   git clone https://github.com/USERNAME/billing-warnet.git
+   cd billing-warnet
+   
+   ```
+
+2. Install dependensi PHP dan Node.js:
+
+   ```
+   composer install
+   npm install
+   
+   ```
+
+3. Salin file environment dan generate application key:
+
+   ```
+   cp .env.example .env
+   php artisan key:generate
+   
+   ```
+
+4. Pastikan `.env` menggunakan `DB_CONNECTION=sqlite` dan file `database/database.sqlite` tersedia, lalu jalankan migrasi beserta data awal:
+
+   ```
+   php artisan migrate --seed
+   
+   ```
+
+5. Build aset frontend dan jalankan server:
+
+   ```
+   npm run build
+   php artisan serve
+   
+   ```
+
+Aplikasi dapat diakses melalui `http://127.0.0.1:8000`.
+
+## Akun Default (Seeder)
+
+| Role | Email | Password | 
+| ----- | ----- | ----- | 
+| Admin | `admin@warnet.test` | `password` | 
+| Petugas | `petugas@warnet.test` | `password` | 
